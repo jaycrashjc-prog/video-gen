@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(req: NextRequest) {
   const { model, prompt } = await req.json();
 
-  const res = await fetch("https://api.oneaiapikey.com/v1/videos/generations", {
+  const res = await fetch("https://api.oneaiapikey.com/v1/video/generations", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${process.env.API_KEY}`,
