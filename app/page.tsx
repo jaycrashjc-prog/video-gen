@@ -1,13 +1,26 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
-  const [model, setModel] = useState("video-seedance-25");
+  const [models, setModels] = useState<string[]>([]);
+  const [model, setModel] = useState("");
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    fetch("/api/models")
+      .then(r => r.json())
+      .then(data => {
+        const ids = (data.data || []).map((m: any) => m.id);
+        setModels(ids);
+        if (ids.length > 0) setModel(ids[0]);
+      })
+      .catch(() => setModels([]));
+  }, []);
+
   async function generate() {
+    if (!model) return;
     setLoading(true);
     setResult(null);
     try {
@@ -27,11 +40,15 @@ export default function Home() {
   return (
     <div style={{ maxWidth: 600, margin: "40px auto", padding: 20, fontFamily: "system-ui" }}>
       <h1>Video Generator</h1>
-      <select value={model} onChange={e => setModel(e.target.value)} style={{ width: "100%", padding: 10, marginBottom: 12 }}>
-        <option value="video-seedance-25">Seedance 2.5</option>
-        <option value="video-seedance-fast">Seedance Fast</option>
-        <option value="video-veo31">Veo 3.1</option>
-        <option value="video-wan3">Wan 3</option>
+      <select
+        value={model}
+        onChange={e => setModel(e.target.value)}
+        style={{ width: "100%", padding: 10, marginBottom: 12 }}
+      >
+        {models.length === 0 && <option>Loading models...</option>}
+        {models.map(id => (
+          <option key={id} value={id}>{id}</option>
+        ))}
       </select>
       <textarea
         value={prompt}
@@ -39,7 +56,11 @@ export default function Home() {
         placeholder="Describe the video you want..."
         style={{ width: "100%", height: 100, padding: 10, marginBottom: 12 }}
       />
-      <button onClick={generate} disabled={loading} style={{ padding: "10px 20px", background: "#000", color: "#fff", border: "none" }}>
+      <button
+        onClick={generate}
+        disabled={loading || !model}
+        style={{ padding: "10px 20px", background: "#000", color: "#fff", border: "none" }}
+      >
         {loading ? "Generating..." : "Generate"}
       </button>
       {result && (
